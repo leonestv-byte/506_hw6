@@ -1,0 +1,67 @@
+---
+title: "HW6"
+author: "Steven Leone"
+format: html
+editor: visual
+---
+
+# Exercise 1
+
+a) 
+
+```{r}
+library(Rcpp)
+
+cppFunction("
+    double C_mean(NumericVector v) {
+      double sum = 0.0;
+      int n = v.length();
+      for (int i = 0; i < v.length(); ++i) {
+        sum += v[i];
+      }
+      double mean = sum/n;
+      double square = 0.0;
+      double cube = 0.0;
+      for (int i = 0; i < v.length(); i++) {
+        double diff = v[i] - mean;
+        square += (diff * diff);
+        cube += (diff * diff * diff);
+      }
+      return (cube / n) / std::pow(square / n, 1.5);
+    }"
+)
+
+C_skewness <- function(x) {
+  C_mean(x)
+}
+```
+
+
+b)
+
+```{r}
+
+R_skewness <- function(x) {
+  n <- length(x)
+  x_bar <- mean(x)
+  numerator <- (1/n) * sum((x - x_bar)**3)
+  denominator <- ((1/n)* sum((x - x_bar)**2))**(3/2)
+  return(numerator/denominator)
+}
+```
+
+
+
+
+# Exercise 2
+
+
+```{r}
+
+```
+
+
+# Exercise 3
+
+
+
