@@ -74,7 +74,9 @@ kable(summary(results), digits = 2, caption = "Skewness Benchmark Comparison")
 
 ```
 
+e)
 
+C is faster by the same factor each time, about 5. Thus, it saves more time with a longer vector.
 
 
 # Exercise 2
