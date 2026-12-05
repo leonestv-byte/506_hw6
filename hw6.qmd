@@ -60,6 +60,20 @@ all.equal(R_skewness(x), C_skewness(x))
 
 d)
 
+```{r}
+list_one <- rnorm(1000)
+list_two <- rnorm(100000)
+list_three <- rnorm(1000000)
+
+library(microbenchmark)
+library(knitr)
+
+results <- microbenchmark(C_skewness(list_one), R_skewness(list_one),C_skewness(list_two), R_skewness(list_two), C_skewness(list_three), R_skewness(list_three))
+
+kable(summary(results), digits = 2, caption = "Skewness Benchmark Comparison")
+
+```
+
 
 
 
