@@ -50,6 +50,16 @@ R_skewness <- function(x) {
 }
 ```
 
+c)
+
+```{r}
+set.seed(506)
+x <- rnorm(1000)
+all.equal(R_skewness(x), C_skewness(x))
+```
+
+d)
+
 
 
 
