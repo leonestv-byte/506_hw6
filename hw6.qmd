@@ -81,13 +81,238 @@ C is faster by the same factor each time, about 5. Thus, it saves more time with
 
 # Exercise 2
 
+First, we define waldCI.
 
 ```{r}
 
+source("waldCI.R")
+
+setClass(
+  "bootstrapWaldCI",
+  slots = c(
+    data = "data.frame",
+    statistic = "function",
+    reps = "numeric",
+    compute = "character",
+    bootstrap_samples = "numeric"
+  ),
+  contains = "waldCI"
+)
+
+setValidity("bootstrapWaldCI", function(object) {
+  
+})
+
+
+```
+b)
+```{r}
+ci1 <- makeBootstrapCI(function(x) mean(x$y),
+                       ggplot2::diamonds,
+                       reps = 1000)
+ci1
+rebootstrap(ci1)
 ```
 
+c)
+
+```{r}
+
+
+```
 
 # Exercise 3
 
 
+a)
 
+```{r}
+source("ps06q3.R")
+library(dplyr)
+library(lme4)
+
+df$device_type <- factor(df$device_type)
+
+german_data <- df %>% filter(country == "Germany")
+
+india_data <- df %>% filter(country == "India")
+
+lithuania_data <- df %>% filter(country == "Lithuania")
+
+nigeria_data <- df %>% filter(country == "Nigeria")
+
+us_data <- df %>% filter(country == "US")
+
+other_data <- df %>% filter(country == "Other")
+
+
+
+microbenchmark(
+us_model <- glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = us_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+),
+other_model <- glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = other_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+),
+german_model <- glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = german_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+),
+india_model <- glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = india_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+),
+nigeria_model <- glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = nigeria_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+),
+lithuania_model <- glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = lithuania_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+)
+)
+
+```
+US Model takes 5 minutes.
+
+b)
+
+```{r}
+
+library(future)
+
+
+build_models <- function() {
+  
+  plan(multisession)
+  
+  us_model <- future({glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = us_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+)})
+  
+  
+other_model <- future({glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = other_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+)})
+
+
+german_model <- future({glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = german_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+)})
+
+
+india_model <- future({glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = india_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+)})
+
+
+nigeria_model <- future({glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = nigeria_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+)})
+
+
+lithuania_model <- future({glmer(
+  completed_course ~ prior_gpa + forum_posts +
+    quiz_attempts + (1 | device_type),
+  data = lithuania_data,
+  family = binomial(link = "logit"),
+  nAGQ = 0,
+  control = glmerControl(
+    optimizer = "bobyqa",
+    optCtrl = list(maxfun = 100000)
+  )
+)})
+
+result <- list(value(us_model), value(other_model), value(lithuania_model), value(nigeria_model), value(india_model), value(german_model))
+
+}
+
+microbenchmark(build_models())
+
+```
+
+Build Models takes 10 minutes.
