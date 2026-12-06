@@ -5,6 +5,8 @@ format: html
 editor: visual
 ---
 
+This is the Github Repository: https://github.com/leonestv-byte/506_hw6
+
 # Exercise 1
 
 a) 
@@ -422,6 +424,7 @@ result <- list(value(us_model), value(other_model), value(lithuania_model), valu
 }
 
 microbenchmark(build_models())
+
 
 ```
 
