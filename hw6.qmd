@@ -81,11 +81,12 @@ C is faster by the same factor each time, about 5. Thus, it saves more time with
 
 # Exercise 2
 
-First, we define waldCI.
 
 ```{r}
 
 source("waldCI.R")
+
+library(parallel)
 
 setClass(
   "bootstrapWaldCI",
@@ -93,21 +94,102 @@ setClass(
     data = "data.frame",
     statistic = "function",
     reps = "numeric",
-    compute = "character",
-    bootstrap_samples = "numeric"
+    compute = "character"
   ),
   contains = "waldCI"
 )
 
-setValidity("bootstrapWaldCI", function(object) {
+bootstrapSamples <- function(data, statistic, reps, compute) {
   
-})
+  n <- nrow(data)
+  
+  bootstrap <- function(i) {
+    bootstrapped_indices <- sample(n, replace = TRUE)
+    bootstrapped_data <- data[bootstrapped_indices, , drop = FALSE]
+    return(statistic(bootstrapped_data))
+  }
+  
+  if (compute == "serial") {
+    return(unlist(lapply(seq_len(reps), bootstrap)))
+  } else if (compute == "parallel") {
+    return(unlist(mclapply(seq_len(reps), bootstrap, mc.cores = 4)))
+  }
+  
+}
+
+makeBootstrapCI <- function(statistic,
+                            data,
+                            reps = 1000,
+                            level = 0.9,
+                            compute = "serial") {
+  
+  samples <- bootstrapSamples(
+    data,
+    statistic,
+    reps,
+    compute
+  )
+  
+  expected_value <- statistic(data)
+  
+  bootstrap_se <- sd(samples, na.rm = TRUE)
+  
+  alpha <- 1 - level
+
+  lb <- expected_value - qnorm(1 - alpha / 2) * bootstrap_se
+  ub <- expected_value + qnorm(1 - alpha / 2) * bootstrap_se
+
+  
+  new(
+    "bootstrapWaldCI",
+    data = data,
+    statistic = statistic,
+    reps = as.numeric(reps),
+    compute = compute,
+    level = as.numeric(level),
+    mean = as.numeric(expected_value),
+    sterr = as.numeric(bootstrap_se),
+    lb = as.numeric(lb),
+    ub = as.numeric(ub)
+  )
+  
+}
+
+
+rebootstrap <- function(bootstrapCI) {
+  
+  samples <- bootstrapSamples(
+    bootstrapCI@data,
+    bootstrapCI@statistic,
+    bootstrapCI@reps,
+    bootstrapCI@compute
+  )
+  
+  expected_value <- bootstrapCI@statistic(bootstrapCI@data)
+  
+  bootstrap_se <- sd(samples, na.rm = TRUE)
+  
+  alpha <- 1 - bootstrapCI@level
+
+  lb <- expected_value - qnorm(1 - alpha / 2) * bootstrap_se
+  ub <- expected_value + qnorm(1 - alpha / 2) * bootstrap_se
+  
+  
+  bootstrapCI@mean = as.numeric(expected_value)
+  bootstrapCI@sterr = as.numeric(bootstrap_se)
+  bootstrapCI@lb = as.numeric(lb)
+  bootstrapCI@ub = as.numeric(ub)
+  
+  return(bootstrapCI)
+  
+}
 
 
 ```
 b)
 ```{r}
-ci1 <- makeBootstrapCI(function(x) mean(x$y),
+
+ci1 <- makeBootstrapCI(function(x) base::mean(x$y),
                        ggplot2::diamonds,
                        reps = 1000)
 ci1
@@ -118,6 +200,16 @@ c)
 
 ```{r}
 
+dispCoef <- function(data) {
+  model <- lm(mpg ~ cyl + disp + wt, data = data)
+  return(model$coefficients["disp"])
+}
+
+ci2 <- makeBootstrapCI(dispCoef,
+                       mtcars,
+                       reps = 1000)
+ci2
+rebootstrap(ci2)
 
 ```
 
