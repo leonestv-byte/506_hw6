@@ -81,6 +81,7 @@ C is faster by the same factor each time, about 5. Thus, it saves more time with
 
 # Exercise 2
 
+a)
 
 ```{r}
 
@@ -239,8 +240,8 @@ other_data <- df %>% filter(country == "Other")
 
 
 
-microbenchmark(
-us_model <- glmer(
+build_us_model <- function() {
+  us_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
     quiz_attempts + (1 | device_type),
   data = us_data,
@@ -250,8 +251,11 @@ us_model <- glmer(
     optimizer = "bobyqa",
     optCtrl = list(maxfun = 100000)
   )
-),
-other_model <- glmer(
+  )
+}
+
+build_other_model <- function() {
+  other_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
     quiz_attempts + (1 | device_type),
   data = other_data,
@@ -261,8 +265,11 @@ other_model <- glmer(
     optimizer = "bobyqa",
     optCtrl = list(maxfun = 100000)
   )
-),
-german_model <- glmer(
+)
+}
+
+build_german_model <- function() {
+  german_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
     quiz_attempts + (1 | device_type),
   data = german_data,
@@ -272,8 +279,11 @@ german_model <- glmer(
     optimizer = "bobyqa",
     optCtrl = list(maxfun = 100000)
   )
-),
-india_model <- glmer(
+)
+}
+
+build_india_model <- function() {
+ india_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
     quiz_attempts + (1 | device_type),
   data = india_data,
@@ -283,8 +293,11 @@ india_model <- glmer(
     optimizer = "bobyqa",
     optCtrl = list(maxfun = 100000)
   )
-),
-nigeria_model <- glmer(
+) 
+}
+
+build_nigeria_model <- function() {
+  nigeria_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
     quiz_attempts + (1 | device_type),
   data = nigeria_data,
@@ -294,8 +307,11 @@ nigeria_model <- glmer(
     optimizer = "bobyqa",
     optCtrl = list(maxfun = 100000)
   )
-),
-lithuania_model <- glmer(
+)
+}
+
+build_lithuania_model <- function() {
+  lithuania_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
     quiz_attempts + (1 | device_type),
   data = lithuania_data,
@@ -306,10 +322,12 @@ lithuania_model <- glmer(
     optCtrl = list(maxfun = 100000)
   )
 )
-)
+}
+
+microbenchmark(build_us_model(), build_other_model(), build_german_model(), build_india_model(), build_nigeria_model(), build_lithuania_model())
 
 ```
-US Model takes 5 minutes.
+Building the US Model takes 5 minutes. Building the other model takes 8 minutes. Building the german model takes 2 minutes. Building the india model takes 4 minutes. Building the nigeria model takes less than 1 minute. Building the lithuania model takes less than 1 minute.
 
 b)
 
@@ -407,4 +425,4 @@ microbenchmark(build_models())
 
 ```
 
-Build Models takes 10 minutes.
+Build Models takes 10 minutes. The largest runtime is the other model in the previous question, which takes 8 minutes. Therefore, as they run concurrently, 10 minutes is essentially the 8 minutes for the other model with some overhead for starting and finishing the other processes. Therefore, the times make sense.
