@@ -9,13 +9,13 @@ This is the Github Repository: https://github.com/leonestv-byte/506_hw6
 
 # Exercise 1
 
-a) 
+a)  
 
 ```{r}
 library(Rcpp)
 
 cppFunction("
-    double C_mean(NumericVector v) {
+    double C_skewness(NumericVector v) {
       double sum = 0.0;
       int n = v.length();
       for (int i = 0; i < v.length(); ++i) {
@@ -33,16 +33,33 @@ cppFunction("
     }"
 )
 
-C_skewness <- function(x) {
-  C_mean(x)
+
+#' C_skewness_run
+#' An Interface method for c_skewness.
+#'
+#'
+#' @param x A vector.
+#'
+#' @return The skewness.
+#' @export
+C_skewness_run <- function(x) {
+  C_skewness(x)
 }
+
 ```
 
-
-b)
+b)  
 
 ```{r}
 
+#' R_skewness_run
+#' run the skewness with r.
+#'
+#'
+#' @param x A vector.
+#'
+#' @return The skewness.
+#' @export
 R_skewness <- function(x) {
   n <- length(x)
   x_bar <- mean(x)
@@ -50,40 +67,65 @@ R_skewness <- function(x) {
   denominator <- ((1/n)* sum((x - x_bar)**2))**(3/2)
   return(numerator/denominator)
 }
+
 ```
 
-c)
+c)  
 
 ```{r}
+# Set a seed, draw 1000, and test the skewness is the same.
 set.seed(506)
 x <- rnorm(1000)
 all.equal(R_skewness(x), C_skewness(x))
 ```
 
-d)
+d)  
 
 ```{r}
-list_one <- rnorm(1000)
-list_two <- rnorm(100000)
-list_three <- rnorm(1000000)
 
-library(microbenchmark)
-library(knitr)
 
-results <- microbenchmark(C_skewness(list_one), R_skewness(list_one),C_skewness(list_two), R_skewness(list_two), C_skewness(list_three), R_skewness(list_three))
+#' Make a table for C vs R skewness.
+#'
+#' Output a table.
+#'
+#' @return nothing.
+#' @export
+q1d <- function() {
+  list_one <- rnorm(1000)
+  list_two <- rnorm(100000)
+  list_three <- rnorm(1000000)
+  
+  library(microbenchmark)
+  library(knitr)
+  
+  results <- microbenchmark(C_skewness(list_one),
+                            R_skewness(list_one),
+                            C_skewness(list_two),
+                            R_skewness(list_two),
+                            C_skewness(list_three),
+                            R_skewness(list_three))
+  
+  results_summary <- summary(results)
+  results_summary$expr <- c("10^3 C_Skewness",
+                            "10^3 R_Skweness",
+                            "10^5 C_Skewness",
+                            "10^5 R_Skewness",
+                            "10^6 C_Skewness",
+                            "10^6 R_Skewness")
+  
+  kable(results_summary, digits = 2, caption = "Skewness in C vs R")
+}
 
-kable(summary(results), digits = 2, caption = "Skewness Benchmark Comparison")
-
+q1d()
 ```
 
-e)
+e)  
 
-C is faster by the same factor each time, about 5. Thus, it saves more time with a longer vector.
-
+C is faster by the same factor each time, about 5. With 10^3, we have 5 vs 1, 10^5 we have 449.77 vs 149.73, etc. Thus, C_Skewness saves more time with a longer vector.
 
 # Exercise 2
 
-a)
+a)  
 
 ```{r}
 
@@ -189,7 +231,9 @@ rebootstrap <- function(bootstrapCI) {
 
 
 ```
-b)
+
+b)  
+
 ```{r}
 
 ci1 <- makeBootstrapCI(function(x) base::mean(x$y),
@@ -199,7 +243,7 @@ ci1
 rebootstrap(ci1)
 ```
 
-c)
+c)  
 
 ```{r}
 
@@ -218,8 +262,7 @@ rebootstrap(ci2)
 
 # Exercise 3
 
-
-a)
+a)  
 
 ```{r}
 source("ps06q3.R")
@@ -329,9 +372,10 @@ build_lithuania_model <- function() {
 microbenchmark(build_us_model(), build_other_model(), build_german_model(), build_india_model(), build_nigeria_model(), build_lithuania_model())
 
 ```
+
 Building the US Model takes 5 minutes. Building the other model takes 8 minutes. Building the german model takes 2 minutes. Building the india model takes 4 minutes. Building the nigeria model takes less than 1 minute. Building the lithuania model takes less than 1 minute.
 
-b)
+b)  
 
 ```{r}
 
