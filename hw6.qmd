@@ -427,9 +427,9 @@ build_india_model <- function() {
 ) 
 }
 
-#' Build lithuania model.
+#' Build nigeria model.
 #' 
-#' @description build lithuania model.
+#' @description build nigeria model.
 #'
 #'
 #' @return nothing.
