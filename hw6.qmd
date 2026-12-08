@@ -121,7 +121,7 @@ q1d()
 
 e)  
 
-C is faster by the same factor each time, about 5. With 10^3, we have 5 vs 1, 10^5 we have 449.77 vs 149.73, etc. Thus, C_Skewness saves more time with a longer vector.
+C is faster by the same factor each time, about 5. With 10\^3, we have 5 vs 1, 10\^5 we have 449.77 vs 149.73, etc. Thus, C_Skewness saves more time with a longer vector.
 
 # Exercise 2
 
@@ -133,39 +133,97 @@ source("waldCI.R")
 
 library(parallel)
 
+#' An S4 class.
+#'
+#' @description
+#' Stores a bootstrapped wald confidence interval.
+#'
+#' @slot data the data
+#' @slot statistic the function.
+#' @slot reps how many bootstrapped datasets.
+#' @slot compute whether or not to use serial or parallel.
+#'
 setClass(
   "bootstrapWaldCI",
   slots = c(
     data = "data.frame",
     statistic = "function",
     reps = "numeric",
-    compute = "character"
+    compute = "character",
+    level = "numeric"
   ),
   contains = "waldCI"
 )
 
+#' Make Bootstrapped datasets.
+#'
+#' @description
+#' Make bootstrapped datasets.
+#'
+#' @param data the data
+#' @param statistic the function.
+#' @param reps how many bootstrapped datasets.
+#' @param compute whether or not to use serial or parallel.
+#'
 bootstrapSamples <- function(data, statistic, reps, compute) {
-  
   n <- nrow(data)
-  
   bootstrap <- function(i) {
     bootstrapped_indices <- sample(n, replace = TRUE)
     bootstrapped_data <- data[bootstrapped_indices, , drop = FALSE]
     return(statistic(bootstrapped_data))
   }
-  
   if (compute == "serial") {
     return(unlist(lapply(seq_len(reps), bootstrap)))
   } else if (compute == "parallel") {
     return(unlist(mclapply(seq_len(reps), bootstrap, mc.cores = 4)))
   }
-  
 }
 
+# Validator - By Standard, we do not
+# use roxygen for setValidity()
+setValidity("bootstrapWaldCI", function(object) {
+  has_level <- length(object@level) == 1
+  if (!has_level) {
+    object@level <- 0.95
+  }
+  
+  samples <- bootstrapSamples(
+    object@data,
+    object@statistic,
+    object@reps,
+    object@compute
+  )
+  
+  expected_value <- object@statistic(object@data)
+  
+  bootstrap_se <- sd(samples, na.rm = TRUE)
+  
+  alpha <- 1 - object@level
+
+  object@lb <- expected_value - qnorm(1 - alpha / 2) * bootstrap_se
+  object@ub <- expected_value + qnorm(1 - alpha / 2) * bootstrap_se
+  
+  object@mean <- as.numeric(expected_value)
+  object@sterr <- as.numeric(bootstrap_se)
+  
+  return(TRUE)
+})
+
+
+#' make bootstrap confidence interval. 
+#'
+#' @description
+#' Make bootstrap ci object
+#'
+#' @param statistic the function
+#' @param data the data
+#' @param reps how many bootstrapped datasets.
+#' @param level the confidence level.
+#' @param compute whether or not to use serial or parallel.
 makeBootstrapCI <- function(statistic,
                             data,
                             reps = 1000,
-                            level = 0.9,
+                            level = 0.95,
                             compute = "serial") {
   
   samples <- bootstrapSamples(
@@ -183,24 +241,26 @@ makeBootstrapCI <- function(statistic,
 
   lb <- expected_value - qnorm(1 - alpha / 2) * bootstrap_se
   ub <- expected_value + qnorm(1 - alpha / 2) * bootstrap_se
-
   
-  new(
-    "bootstrapWaldCI",
-    data = data,
-    statistic = statistic,
-    reps = as.numeric(reps),
-    compute = compute,
-    level = as.numeric(level),
-    mean = as.numeric(expected_value),
-    sterr = as.numeric(bootstrap_se),
-    lb = as.numeric(lb),
-    ub = as.numeric(ub)
-  )
-  
+  new("bootstrapWaldCI",
+      data = data,
+      statistic = statistic,
+      reps = reps,
+      compute = compute,
+      level = level,
+      mean = as.numeric(expected_value),
+      sterr = as.numeric(bootstrap_se),
+      lb = as.numeric(lb),
+      ub = as.numeric(ub))
 }
 
-
+#' Rebootstrap the Confidence Interval.
+#'
+#' @description
+#' Rebootstrap the Confidence Interval.
+#'
+#' @param bootstrapCI a confidence interval.
+#'
 rebootstrap <- function(bootstrapCI) {
   
   samples <- bootstrapSamples(
@@ -226,7 +286,6 @@ rebootstrap <- function(bootstrapCI) {
   bootstrapCI@ub = as.numeric(ub)
   
   return(bootstrapCI)
-  
 }
 
 
