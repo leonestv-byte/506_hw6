@@ -343,7 +343,13 @@ us_data <- df %>% filter(country == "US")
 other_data <- df %>% filter(country == "Other")
 
 
-
+#' Build us model.
+#' 
+#' @description build us model.
+#'
+#'
+#' @return nothing.
+#' @export
 build_us_model <- function() {
   us_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
@@ -358,6 +364,13 @@ build_us_model <- function() {
   )
 }
 
+#' Build other model.
+#' 
+#' @description build other model.
+#'
+#'
+#' @return nothing.
+#' @export
 build_other_model <- function() {
   other_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
@@ -372,6 +385,13 @@ build_other_model <- function() {
 )
 }
 
+#' Build german model.
+#' 
+#' @description build german model.
+#'
+#'
+#' @return nothing.
+#' @export
 build_german_model <- function() {
   german_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
@@ -386,6 +406,13 @@ build_german_model <- function() {
 )
 }
 
+#' Build india model.
+#' 
+#' @description build india model.
+#'
+#'
+#' @return nothing.
+#' @export
 build_india_model <- function() {
  india_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
@@ -400,6 +427,13 @@ build_india_model <- function() {
 ) 
 }
 
+#' Build lithuania model.
+#' 
+#' @description build lithuania model.
+#'
+#'
+#' @return nothing.
+#' @export
 build_nigeria_model <- function() {
   nigeria_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
@@ -414,6 +448,14 @@ build_nigeria_model <- function() {
 )
 }
 
+
+#' Build lithuania model.
+#' 
+#' @description build lithuania model.
+#'
+#'
+#' @return nothing.
+#' @export
 build_lithuania_model <- function() {
   lithuania_model <- glmer(
   completed_course ~ prior_gpa + forum_posts +
@@ -441,6 +483,13 @@ b)
 library(future)
 
 
+#' Build all models with parallel programming.
+#' 
+#' @description build all models in parallel.
+#'
+#'
+#' @return nothing.
+#' @export
 build_models <- function() {
   
   plan(multisession)
@@ -508,6 +557,7 @@ nigeria_model <- future({glmer(
     optCtrl = list(maxfun = 100000)
   )
 )})
+
 
 
 lithuania_model <- future({glmer(
